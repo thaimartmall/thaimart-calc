@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คำนวณค่างวด ไทยมาร์ทผ่อนสบาย</title>
+<style>html,body{margin:0;padding:0;background:#fff}</style>
+</head>
+<body>
+<div class="tm-calc" id="tm-calc" onclick="(window.tmCalcBoot=window.tmCalcBoot||function(el,ev){try{var r=el&&el.closest&&el.closest('.tm-calc')||el.parentNode;if(!r||(r.getAttribute&&r.getAttribute('data-tm-ready')==='1'))return;var s=(r.querySelector&&r.querySelector('#tm-calc-js'))||document.getElementById('tm-calc-js');if(!s)return;var code=s.textContent||s.innerText||'';if(!code)return;try{new Function(code)();}catch(err){var n=document.createElement('script');n.text=code;document.head.appendChild(n);}if(ev&&r.TMCalc){var t=ev.target||el;var b=t&&t.closest?t.closest('.tm-calc-month'):null;if(b&&r.contains(b)){r.TMCalc.setMonths(Number(b.getAttribute('data-months')));if(r.TMCalc.refresh)r.TMCalc.refresh();}}}catch(e){}})(this,typeof event!=='undefined'?event:undefined)">
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap");
+    .tm-calc {
+      /* Palette from Thai Mart logo (thaimartonline_com_logo_1.png) + site page bg #FFFFFF */
+      --tm-blue: #4D90E7;         /* exact logo blue (most common cool pixel) */
+      --tm-navy: #3B6FB2;         /* same hue as logo blue, darkened for WCAG AA text/fills */
+      --tm-navy-2: #4D90E7;       /* exact logo blue — borders, hover, decorative */
+      --tm-ink: #2F578C;          /* same hue, body/title text (AA on white and sky surfaces) */
+      --tm-muted: #35639E;        /* secondary text, AA on white and sky */
+      --tm-line: #CDE0F8;         /* 28% tint of logo blue */
+      --tm-soft: #E3EDFB;         /* 16% tint of logo blue — surfaces / header */
+      --tm-sky: #F1F6FD;          /* 8% tint of logo blue */
+      --tm-orange: #F1AB0B;       /* exact logo gold (ONLINE.COM / squares); hue ~42° yellow-orange */
+      --tm-orange-deep: #8C6200;  /* same gold hue, darkened for AA on pale gold and white */
+      --tm-orange-soft: #FDF5E2;  /* pale gold / yellow surface for monthly emphasis */
+      --tm-yellow: #F8D585;       /* 50% tint of logo gold — small yellow accent */
+      --tm-cyan: #4D90E7;
+      --tm-danger: #bd373b;
+      --tm-danger-soft: #fdeeee;
+      --tm-white: #ffffff;
+      --tm-page: #ffffff;         /* site page background from v4 homepage */
+      --tm-radius: 18px;
+      -webkit-font-smoothing: antialiased;
+      font-family: "Kanit", "Sarabun", "Noto Sans Thai", sans-serif;
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--tm-ink);
+      background: var(--tm-white);
+      border: 1px solid var(--tm-line);
+      border-radius: var(--tm-radius);
+      box-shadow: 0 10px 30px rgba(77, 144, 231, 0.15);
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+      overflow: hidden;
+      text-align: left;
+      box-sizing: border-box;
+    }
+    .tm-calc,
+    .tm-calc *,
+    .tm-calc *::before,
+    .tm-calc *::after {
+      box-sizing: border-box;
+    }
+    .tm-calc h2,
+    .tm-calc p,
+    .tm-calc label,
+    .tm-calc table,
+    .tm-calc th,
+    .tm-calc td,
+    .tm-calc button,
+    .tm-calc input,
+    .tm-calc a,
+    .tm-calc ul,
+    .tm-calc li,
+    .tm-calc strong {
+      margin: 0;
+      padding: 0;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      line-height: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      text-transform: none;
+      letter-spacing: normal;
+      float: none;
+      max-width: none;
+    }
+    .tm-calc .tm-calc-head {
+      background: linear-gradient(135deg, var(--tm-soft) 0%, var(--tm-sky) 100%);
+      color: var(--tm-ink);
+      padding: 22px 22px 20px;
+      position: relative;
+    }
+    .tm-calc .tm-calc-head::after {
+      content: "";
+      display: block;
+      height: 4px;
+      background: linear-gradient(90deg, var(--tm-orange) 0%, var(--tm-yellow) 50%, var(--tm-blue) 100%);
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+    .tm-calc .tm-calc-badge {
+      display: inline-block;
+      background: var(--tm-orange-soft);
+      color: var(--tm-orange-deep);
+      border: 1px solid var(--tm-orange);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      margin-bottom: 8px;
+    }
+    .tm-calc .tm-calc-title {
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--tm-ink);
+    }
+    .tm-calc .tm-calc-sub {
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--tm-muted);
+      max-width: 42em;
+    }
+    .tm-calc .tm-calc-body {
+      padding: 20px 20px 18px;
+    }
+    .tm-calc .tm-calc-controls {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px 20px;
+      align-items: start;
+    }
+    .tm-calc .tm-calc-field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--tm-navy);
+      margin-bottom: 6px;
+    }
+    .tm-calc .tm-calc-hint {
+      display: block;
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--tm-muted);
+    }
+    .tm-calc .tm-calc-price-wrap {
+      position: relative;
+    }
+    .tm-calc .tm-calc-price-wrap .tm-calc-baht {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--tm-muted);
+      font-weight: 500;
+      pointer-events: none;
+    }
+    .tm-calc input.tm-calc-price {
+      display: block;
+      width: 100%;
+      height: 48px;
+      padding: 8px 14px 8px 36px;
+      border: 1.5px solid var(--tm-line) !important;
+      border-radius: 12px !important;
+      background: var(--tm-soft) !important;
+      color: var(--tm-navy) !important;
+      font-size: 20px !important;
+      font-weight: 600 !important;
+      font-family: inherit !important;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      box-shadow: none !important;
+    }
+    .tm-calc input.tm-calc-price:focus {
+      border-color: var(--tm-orange) !important;
+      background: var(--tm-white) !important;
+      box-shadow: 0 0 0 3px rgba(241, 171, 11, 0.28) !important;
+    }
+    .tm-calc input.tm-calc-price.is-invalid {
+      border-color: var(--tm-danger) !important;
+      background: #fff8f8 !important;
+    }
+    .tm-calc .tm-calc-months {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .tm-calc button.tm-calc-month {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 48px;
+      padding: 0 6px;
+      border: 1.5px solid var(--tm-line) !important;
+      border-radius: 12px !important;
+      background: var(--tm-white) !important;
+      color: var(--tm-navy) !important;
+      font-family: inherit !important;
+      font-size: 15px !important;
+      font-weight: 500 !important;
+      line-height: 1.2 !important;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .tm-calc button.tm-calc-month:hover {
+      border-color: var(--tm-navy-2) !important;
+    }
+    .tm-calc button.tm-calc-month.is-active {
+      background: var(--tm-navy) !important;
+      border-color: var(--tm-navy) !important;
+      color: var(--tm-white) !important;
+    }
+    .tm-calc button.tm-calc-month:focus-visible {
+      box-shadow: 0 0 0 3px rgba(77, 144, 231, 0.35) !important;
+      outline: none;
+    }
+    .tm-calc .tm-calc-msg {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--tm-danger-soft);
+      color: var(--tm-danger);
+      font-size: 14.5px;
+      font-weight: 400;
+    }
+    .tm-calc .tm-calc-msg.is-visible {
+      display: block;
+    }
+    .tm-calc .tm-calc-results {
+      display: none;
+      margin-top: 18px;
+    }
+    .tm-calc .tm-calc-results.is-visible {
+      display: block;
+    }
+    .tm-calc .tm-calc-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tm-calc .tm-calc-stat {
+      background: var(--tm-soft);
+      border: 1px solid var(--tm-line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .tm-calc .tm-calc-stat-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--tm-muted);
+    }
+    .tm-calc .tm-calc-stat-value {
+      display: block;
+      margin-top: 2px;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--tm-navy);
+      letter-spacing: -0.02em;
+    }
+    .tm-calc .tm-calc-stat.is-accent {
+      background: var(--tm-orange-soft);
+      border-color: #F7DD9D;
+    }
+    .tm-calc .tm-calc-stat.is-accent .tm-calc-stat-value {
+      color: var(--tm-orange-deep);
+    }
+    .tm-calc .tm-calc-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--tm-line);
+      border-radius: 14px;
+    }
+    .tm-calc table.tm-calc-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-spacing: 0;
+      min-width: 640px;
+      background: var(--tm-white);
+    }
+    .tm-calc table.tm-calc-table th,
+    .tm-calc table.tm-calc-table td {
+      padding: 12px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--tm-line);
+      vertical-align: middle;
+      font-size: 14.5px;
+    }
+    .tm-calc table.tm-calc-table th {
+      background: var(--tm-navy);
+      color: var(--tm-white);
+      font-weight: 500;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .tm-calc table.tm-calc-table th:first-child,
+    .tm-calc table.tm-calc-table td:first-child {
+      text-align: center;
+    }
+    .tm-calc table.tm-calc-table tr:last-child td {
+      border-bottom: 0;
+    }
+    .tm-calc table.tm-calc-table tbody tr:nth-child(even) {
+      background: var(--tm-sky);
+    }
+    .tm-calc .tm-calc-rate {
+      display: inline-block;
+      min-width: 52px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--tm-soft);
+      color: var(--tm-navy);
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .tm-calc td.tm-calc-monthly {
+      background: var(--tm-orange-soft);
+      color: var(--tm-orange-deep);
+      font-weight: 700;
+      font-size: 18px;
+      white-space: nowrap;
+    }
+    .tm-calc .tm-calc-approx {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--tm-muted);
+    }
+    .tm-calc .tm-calc-cards {
+      display: none;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .tm-calc .tm-calc-card {
+      border: 1px solid var(--tm-line);
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      background: var(--tm-white);
+      box-shadow: 0 2px 8px rgba(77, 144, 231, 0.10);
+    }
+    .tm-calc .tm-calc-card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tm-calc .tm-calc-card-rate {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--tm-navy);
+    }
+    .tm-calc .tm-calc-card-monthly {
+      text-align: right;
+    }
+    .tm-calc .tm-calc-card-monthly .tm-calc-pay {
+      display: block;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--tm-orange-deep);
+      line-height: 1.15;
+    }
+    .tm-calc .tm-calc-card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--tm-line);
+    }
+    .tm-calc .tm-calc-kv span {
+      display: block;
+      font-size: 12px;
+      color: var(--tm-muted);
+      font-weight: 300;
+    }
+    .tm-calc .tm-calc-kv b {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--tm-navy);
+    }
+    .tm-calc .tm-calc-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      font-weight: 300;
+      color: var(--tm-muted);
+      line-height: 1.6;
+    }
+    .tm-calc .tm-calc-foot {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--tm-soft);
+      border: 1px solid var(--tm-line);
+      font-size: 13px;
+      color: var(--tm-muted);
+    }
+    .tm-calc .tm-calc-foot a {
+      color: var(--tm-navy-2);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(59, 111, 178, 0.40);
+    }
+    .tm-calc .tm-calc-foot a:hover {
+      color: var(--tm-orange-deep);
+      border-bottom-color: var(--tm-orange);
+    }
+    .tm-calc img.tm-calc-boot {
+      display: none !important;
+      width: 1px !important;
+      height: 1px !important;
+      position: absolute !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      border: 0 !important;
+    }
+    @media (max-width: 700px) {
+      .tm-calc .tm-calc-controls,
+      .tm-calc .tm-calc-summary {
+        grid-template-columns: 1fr;
+      }
+      .tm-calc .tm-calc-title {
+        font-size: 22px;
+      }
+      .tm-calc .tm-calc-body {
+        padding: 16px 14px 14px;
+      }
+      .tm-calc .tm-calc-head {
+        padding: 18px 16px 16px;
+      }
+      .tm-calc .tm-calc-table-wrap {
+        display: none;
+      }
+      .tm-calc .tm-calc-cards {
+        display: grid;
+      }
+    }
+  </style>
+
+  <div class="tm-calc-head">
+    <div class="tm-calc-badge">เครื่องคำนวณค่างวด</div>
+    <h2 class="tm-calc-title">ไทยมาร์ท ผ่อนสบาย</h2>
+    <p class="tm-calc-sub">กรอกราคาสินค้าและเลือกจำนวนเดือน ระบบจะคำนวณเงินดาวน์ ยอดจัด และค่างวดให้ทั้ง 4 ระดับ โดยบวก Thaimart Smile Care 10% เข้าไปในราคาก่อนเสมอ</p>
+  </div>
+
+  <div class="tm-calc-body">
+    <div class="tm-calc-controls">
+      <div>
+        <label class="tm-calc-field-label" for="tm-calc-price">ราคาสินค้า (บาท)</label>
+        <div class="tm-calc-price-wrap">
+          <span class="tm-calc-baht">฿</span>
+          <input
+            class="tm-calc-price"
+            id="tm-calc-price"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="เช่น 10,000"
+            aria-describedby="tm-calc-price-hint tm-calc-msg"
+            onfocus="(window.tmCalcBoot=window.tmCalcBoot||function(el,ev){try{var r=el&&el.closest&&el.closest('.tm-calc')||el.parentNode;if(!r||(r.getAttribute&&r.getAttribute('data-tm-ready')==='1'))return;var s=(r.querySelector&&r.querySelector('#tm-calc-js'))||document.getElementById('tm-calc-js');if(!s)return;var code=s.textContent||s.innerText||'';if(!code)return;try{new Function(code)();}catch(err){var n=document.createElement('script');n.text=code;document.head.appendChild(n);}if(ev&&r.TMCalc){var t=ev.target||el;var b=t&&t.closest?t.closest('.tm-calc-month'):null;if(b&&r.contains(b)){r.TMCalc.setMonths(Number(b.getAttribute('data-months')));if(r.TMCalc.refresh)r.TMCalc.refresh();}}}catch(e){}})(this,typeof event!=='undefined'?event:undefined)"
+            oninput="(window.tmCalcBoot=window.tmCalcBoot||function(el,ev){try{var r=el&&el.closest&&el.closest('.tm-calc')||el.parentNode;if(!r||(r.getAttribute&&r.getAttribute('data-tm-ready')==='1'))return;var s=(r.querySelector&&r.querySelector('#tm-calc-js'))||document.getElementById('tm-calc-js');if(!s)return;var code=s.textContent||s.innerText||'';if(!code)return;try{new Function(code)();}catch(err){var n=document.createElement('script');n.text=code;document.head.appendChild(n);}if(ev&&r.TMCalc){var t=ev.target||el;var b=t&&t.closest?t.closest('.tm-calc-month'):null;if(b&&r.contains(b)){r.TMCalc.setMonths(Number(b.getAttribute('data-months')));if(r.TMCalc.refresh)r.TMCalc.refresh();}}}catch(e){}})(this,typeof event!=='undefined'?event:undefined)"
+          >
+        </div>
+        <span class="tm-calc-hint" id="tm-calc-price-hint">ราคาขั้นต่ำ 5,000 บาท (คิดจากราคาสินค้า ยังไม่รวม Smile Care)</span>
+      </div>
+      <div>
+        <div class="tm-calc-field-label" id="tm-calc-month-label">จำนวนเดือนที่ผ่อน</div>
+        <div class="tm-calc-months" role="radiogroup" aria-labelledby="tm-calc-month-label">
+          <button type="button" class="tm-calc-month" data-months="3" aria-pressed="false">3 เดือน</button>
+          <button type="button" class="tm-calc-month" data-months="6" aria-pressed="false">6 เดือน</button>
+          <button type="button" class="tm-calc-month" data-months="9" aria-pressed="false">9 เดือน</button>
+          <button type="button" class="tm-calc-month is-active" data-months="12" aria-pressed="true">12 เดือน</button>
+        </div>
+        <span class="tm-calc-hint">เลือกได้ 3, 6, 9 หรือ 12 เดือน (ค่าเริ่มต้น 12 เดือน)</span>
+      </div>
+    </div>
+
+    <div class="tm-calc-msg" id="tm-calc-msg" role="alert"></div>
+
+    <div class="tm-calc-results" id="tm-calc-results">
+      <div class="tm-calc-summary" id="tm-calc-summary"></div>
+      <div class="tm-calc-table-wrap">
+        <table class="tm-calc-table">
+          <thead>
+            <tr>
+              <th scope="col">ดาวน์</th>
+              <th scope="col">เงินดาวน์</th>
+              <th scope="col">ยอดจัด</th>
+              <th scope="col">ค่างวดต่อเดือน</th>
+              <th scope="col">ดอกเบี้ยรวม</th>
+              <th scope="col">ยอดชำระรวม</th>
+            </tr>
+          </thead>
+          <tbody id="tm-calc-tbody"></tbody>
+        </table>
+      </div>
+      <div class="tm-calc-cards" id="tm-calc-cards"></div>
+      <p class="tm-calc-note">
+        วิธีคิด: ยอดรวมก่อนดาวน์ = ราคาสินค้า + Smile Care 10% · เงินดาวน์ = ยอดรวมก่อนดาวน์ × อัตราดาวน์ · ยอดจัด = ยอดรวมก่อนดาวน์ − เงินดาวน์ · ค่างวด = (ยอดจัด ÷ จำนวนเดือน) + (ยอดจัด × 3%) แล้วปัดขึ้นเป็นบาทเต็ม ติดป้ายว่า “ประมาณ” · ดอกเบี้ยคิดคงที่ 3% ต่อเดือนจากยอดจัดหลังหักดาวน์ · <strong>ยอดชำระรวม = เงินดาวน์ + (ค่างวดที่ปัดขึ้น × จำนวนเดือน)</strong> · ดอกเบี้ยรวม = (ค่างวดที่ปัดขึ้น × จำนวนเดือน) − ยอดจัด
+      </p>
+    </div>
+
+    <div class="tm-calc-foot">
+      ตัวเลขเป็นการคำนวณเบื้องต้น กรุณาติดต่อพนักงานไทยมาร์ทเพื่อยืนยันยอดจริง<br>
+      สอบถามเพิ่มเติมทาง LINE <a href="https://line.me/R/ti/p/@thaimart" target="_blank" rel="noopener noreferrer">@THAIMART</a> เวลา 9.00–18.00 น.
+    </div>
+  </div>
+
+  <script id="tm-calc-js">
+    (function () {
+      var MONTHS = [3, 6, 9, 12];
+      var DOWN_RATES = [0.2, 0.3, 0.4, 0.5];
+      var SMILE_RATE = 0.1;
+      var INTEREST_RATE = 0.03;
+      var MIN_PRICE = 5000;
+      var DEFAULT_MONTHS = 12;
+
+      function ceilToBaht(n) {
+        return Math.ceil(n - 1e-9);
+      }
+
+      function calculate(price, months) {
+        var smileCare = price * SMILE_RATE;
+        var base = price + smileCare;
+        var rows = DOWN_RATES.map(function (rate) {
+          var down = base * rate;
+          var financed = base - down;
+          var monthlyRaw = financed / months + financed * INTEREST_RATE;
+          var monthly = ceilToBaht(monthlyRaw);
+          var installmentTotal = monthly * months;
+          var totalInterest = installmentTotal - financed;
+          var totalPaid = down + installmentTotal;
+          return {
+            rate: rate,
+            down: down,
+            financed: financed,
+            monthlyRaw: monthlyRaw,
+            monthly: monthly,
+            totalInterest: totalInterest,
+            totalPaid: totalPaid
+          };
+        });
+        return {
+          price: price,
+          months: months,
+          smileCare: smileCare,
+          base: base,
+          rows: rows
+        };
+      }
+
+      function parsePrice(raw) {
+        if (raw == null) return NaN;
+        var s = String(raw).replace(/[฿\s,]/g, "").trim();
+        if (!s) return NaN;
+        if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+        return Number(s);
+      }
+
+      function formatBaht(n, digits) {
+        var d = digits == null ? 0 : digits;
+        return Number(n).toLocaleString("th-TH", {
+          minimumFractionDigits: d,
+          maximumFractionDigits: d
+        });
+      }
+
+      function formatInput(raw) {
+        var s = String(raw).replace(/[^\d]/g, "");
+        if (!s) return "";
+        s = s.replace(/^0+(?=\d)/, "");
+        return s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
+
+      function initOne(root) {
+        if (!root || root.getAttribute("data-tm-ready") === "1") return;
+        var priceInput = root.querySelector("#tm-calc-price") || root.querySelector(".tm-calc-price");
+        var msgEl = root.querySelector("#tm-calc-msg");
+        var resultsEl = root.querySelector("#tm-calc-results");
+        var summaryEl = root.querySelector("#tm-calc-summary");
+        var tbodyEl = root.querySelector("#tm-calc-tbody");
+        var cardsEl = root.querySelector("#tm-calc-cards");
+        var monthBtns = root.querySelectorAll(".tm-calc-month");
+        if (!priceInput || !msgEl || !resultsEl || !summaryEl || !tbodyEl || !cardsEl) return;
+        root.setAttribute("data-tm-ready", "1");
+        var months = DEFAULT_MONTHS;
+
+        function setMonths(next) {
+          months = next;
+          for (var i = 0; i < monthBtns.length; i++) {
+            var btn = monthBtns[i];
+            var active = Number(btn.getAttribute("data-months")) === months;
+            if (active) btn.classList.add("is-active");
+            else btn.classList.remove("is-active");
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
+          }
+        }
+
+        function hideResults() {
+          resultsEl.classList.remove("is-visible");
+          summaryEl.innerHTML = "";
+          tbodyEl.innerHTML = "";
+          cardsEl.innerHTML = "";
+        }
+
+        function showMessage(text, invalidInput) {
+          msgEl.textContent = text;
+          msgEl.classList.add("is-visible");
+          if (invalidInput) priceInput.classList.add("is-invalid");
+          else priceInput.classList.remove("is-invalid");
+        }
+
+        function clearMessage() {
+          msgEl.textContent = "";
+          msgEl.classList.remove("is-visible");
+          priceInput.classList.remove("is-invalid");
+        }
+
+        function render(result) {
+          summaryEl.innerHTML =
+            '<div class="tm-calc-stat"><span class="tm-calc-stat-label">ราคาสินค้า</span><span class="tm-calc-stat-value">' +
+            formatBaht(result.price) +
+            ' บาท</span></div>' +
+            '<div class="tm-calc-stat"><span class="tm-calc-stat-label">Thaimart Smile Care 10%</span><span class="tm-calc-stat-value">+' +
+            formatBaht(result.smileCare) +
+            ' บาท</span></div>' +
+            '<div class="tm-calc-stat is-accent"><span class="tm-calc-stat-label">ยอดรวมก่อนดาวน์</span><span class="tm-calc-stat-value">' +
+            formatBaht(result.base) +
+            " บาท</span></div>";
+
+          var tableHtml = "";
+          var cardHtml = "";
+          for (var i = 0; i < result.rows.length; i++) {
+            var row = result.rows[i];
+            var pct = Math.round(row.rate * 100) + "%";
+            tableHtml +=
+              "<tr>" +
+              '<td><span class="tm-calc-rate">' +
+              pct +
+              "</span></td>" +
+              "<td>" +
+              formatBaht(row.down) +
+              " บาท</td>" +
+              "<td>" +
+              formatBaht(row.financed) +
+              " บาท</td>" +
+              '<td class="tm-calc-monthly"><span class="tm-calc-approx">ประมาณ</span>' +
+              formatBaht(row.monthly) +
+              " บาท</td>" +
+              "<td>" +
+              formatBaht(row.totalInterest) +
+              " บาท</td>" +
+              "<td>" +
+              formatBaht(row.totalPaid) +
+              " บาท</td>" +
+              "</tr>";
+            cardHtml +=
+              '<article class="tm-calc-card">' +
+              '<div class="tm-calc-card-top">' +
+              '<div class="tm-calc-card-rate">ดาวน์ ' +
+              pct +
+              "</div>" +
+              '<div class="tm-calc-card-monthly"><span class="tm-calc-approx">ค่างวดประมาณ</span><span class="tm-calc-pay">' +
+              formatBaht(row.monthly) +
+              " บาท/เดือน</span></div>" +
+              "</div>" +
+              '<div class="tm-calc-card-grid">' +
+              '<div class="tm-calc-kv"><span>เงินดาวน์</span><b>' +
+              formatBaht(row.down) +
+              " บาท</b></div>" +
+              '<div class="tm-calc-kv"><span>ยอดจัด</span><b>' +
+              formatBaht(row.financed) +
+              " บาท</b></div>" +
+              '<div class="tm-calc-kv"><span>ดอกเบี้ยรวม</span><b>' +
+              formatBaht(row.totalInterest) +
+              " บาท</b></div>" +
+              '<div class="tm-calc-kv"><span>ยอดชำระรวม</span><b>' +
+              formatBaht(row.totalPaid) +
+              " บาท</b></div>" +
+              "</div></article>";
+          }
+          tbodyEl.innerHTML = tableHtml;
+          cardsEl.innerHTML = cardHtml;
+          resultsEl.classList.add("is-visible");
+        }
+
+        function refresh() {
+          var raw = priceInput.value;
+          var price = parsePrice(raw);
+          if (!String(raw).replace(/[฿\s,]/g, "").trim()) {
+            showMessage("กรุณากรอกราคาสินค้า", false);
+            hideResults();
+            return null;
+          }
+          if (!isFinite(price) || price <= 0) {
+            showMessage("กรุณากรอกราคาสินค้าเป็นจำนวนที่มากกว่า 0 บาท", true);
+            hideResults();
+            return null;
+          }
+          if (price < MIN_PRICE) {
+            showMessage("สินค้าที่ผ่อนได้ต้องมีราคาตั้งแต่ 5,000 บาทขึ้นไป", true);
+            hideResults();
+            return null;
+          }
+          clearMessage();
+          var result = calculate(price, months);
+          render(result);
+          return result;
+        }
+
+        priceInput.addEventListener("input", function () {
+          var caretEnd = priceInput.selectionStart === priceInput.value.length;
+          priceInput.value = formatInput(priceInput.value);
+          if (caretEnd) {
+            try {
+              priceInput.setSelectionRange(priceInput.value.length, priceInput.value.length);
+            } catch (e) {}
+          }
+          refresh();
+        });
+
+        priceInput.addEventListener("blur", function () {
+          priceInput.value = formatInput(priceInput.value);
+          refresh();
+        });
+
+        for (var i = 0; i < monthBtns.length; i++) {
+          monthBtns[i].addEventListener("click", function () {
+            setMonths(Number(this.getAttribute("data-months")));
+            refresh();
+          });
+        }
+
+        setMonths(DEFAULT_MONTHS);
+        refresh();
+
+        var api = {
+          MONTHS: MONTHS,
+          MIN_PRICE: MIN_PRICE,
+          ceilToBaht: ceilToBaht,
+          calculate: calculate,
+          parsePrice: parsePrice,
+          refresh: refresh,
+          setMonths: setMonths,
+          setPrice: function (value) {
+            priceInput.value = formatInput(String(value));
+            return refresh();
+          }
+        };
+        root.TMCalc = api;
+        window.TMCalc = api;
+      }
+
+      function bootAll() {
+        var nodes = document.querySelectorAll(".tm-calc:not([data-tm-ready])");
+        for (var i = 0; i < nodes.length; i++) {
+          initOne(nodes[i]);
+        }
+      }
+
+      function start() {
+        bootAll();
+      }
+
+      if (document.readyState !== "loading") {
+        start();
+      } else {
+        document.addEventListener("DOMContentLoaded", start);
+        start();
+      }
+    })();
+  </script>
+  <img
+    class="tm-calc-boot"
+    src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+    alt=""
+    width="1"
+    height="1"
+    style="display:none"
+    onload="(window.tmCalcBoot=window.tmCalcBoot||function(el,ev){try{var r=el&&el.closest&&el.closest('.tm-calc')||el.parentNode;if(!r||(r.getAttribute&&r.getAttribute('data-tm-ready')==='1'))return;var s=(r.querySelector&&r.querySelector('#tm-calc-js'))||document.getElementById('tm-calc-js');if(!s)return;var code=s.textContent||s.innerText||'';if(!code)return;try{new Function(code)();}catch(err){var n=document.createElement('script');n.text=code;document.head.appendChild(n);}if(ev&&r.TMCalc){var t=ev.target||el;var b=t&&t.closest?t.closest('.tm-calc-month'):null;if(b&&r.contains(b)){r.TMCalc.setMonths(Number(b.getAttribute('data-months')));if(r.TMCalc.refresh)r.TMCalc.refresh();}}}catch(e){}})(this,typeof event!=='undefined'?event:undefined)"
+  >
+</div>
+
+</body>
+</html>
