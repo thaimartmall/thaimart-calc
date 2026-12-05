@@ -281,7 +281,6 @@
       width: 100%;
       border-collapse: collapse;
       border-spacing: 0;
-      min-width: 640px;
       background: var(--tm-white);
     }
     .tm-calc table.tm-calc-table th,
@@ -446,7 +445,7 @@
   <div class="tm-calc-head">
     <div class="tm-calc-badge">เครื่องคำนวณค่างวด</div>
     <h2 class="tm-calc-title">ไทยมาร์ท ผ่อนสบาย</h2>
-    <p class="tm-calc-sub">กรอกราคาสินค้าและเลือกจำนวนเดือน ระบบจะคำนวณเงินดาวน์ ยอดจัด และค่างวดให้ทั้ง 4 ระดับ โดยบวก Thaimart Smile Care 10% เข้าไปในราคาก่อนเสมอ</p>
+    <p class="tm-calc-sub">กรอกราคาสินค้าและเลือกจำนวนเดือน ระบบจะคำนวณเงินดาวน์ และค่างวดให้ทั้ง 4 ระดับ โดยบวก Thaimart Smile Care 10% เข้าไปในราคาก่อนเสมอ</p>
   </div>
 
   <div class="tm-calc-body">
@@ -491,10 +490,7 @@
             <tr>
               <th scope="col">ดาวน์</th>
               <th scope="col">เงินดาวน์</th>
-              <th scope="col">ยอดจัด</th>
               <th scope="col">ค่างวดต่อเดือน</th>
-              <th scope="col">ดอกเบี้ยรวม</th>
-              <th scope="col">ยอดชำระรวม</th>
             </tr>
           </thead>
           <tbody id="tm-calc-tbody"></tbody>
@@ -502,7 +498,7 @@
       </div>
       <div class="tm-calc-cards" id="tm-calc-cards"></div>
       <p class="tm-calc-note">
-        วิธีคิด: ยอดรวมก่อนดาวน์ = ราคาสินค้า + Smile Care 10% · เงินดาวน์ = ยอดรวมก่อนดาวน์ × อัตราดาวน์ · ยอดจัด = ยอดรวมก่อนดาวน์ − เงินดาวน์ · ค่างวด = (ยอดจัด ÷ จำนวนเดือน) + (ยอดจัด × 3%) แล้วปัดขึ้นเป็นบาทเต็ม ติดป้ายว่า “ประมาณ” · ดอกเบี้ยคิดคงที่ 3% ต่อเดือนจากยอดจัดหลังหักดาวน์ · <strong>ยอดชำระรวม = เงินดาวน์ + (ค่างวดที่ปัดขึ้น × จำนวนเดือน)</strong> · ดอกเบี้ยรวม = (ค่างวดที่ปัดขึ้น × จำนวนเดือน) − ยอดจัด
+        วิธีคิด: ยอดรวมก่อนดาวน์ = ราคาสินค้า + Smile Care 10% · เงินดาวน์ = ยอดรวมก่อนดาวน์ × อัตราดาวน์ · ค่างวดคิดจากยอดหลังหักดาวน์ บวกดอกเบี้ยคงที่ 3% ต่อเดือน แล้วปัดขึ้นเป็นบาทเต็ม ติดป้ายว่า “ประมาณ”
       </p>
     </div>
 
@@ -647,17 +643,8 @@
               "<td>" +
               formatBaht(row.down) +
               " บาท</td>" +
-              "<td>" +
-              formatBaht(row.financed) +
-              " บาท</td>" +
               '<td class="tm-calc-monthly"><span class="tm-calc-approx">ประมาณ</span>' +
               formatBaht(row.monthly) +
-              " บาท</td>" +
-              "<td>" +
-              formatBaht(row.totalInterest) +
-              " บาท</td>" +
-              "<td>" +
-              formatBaht(row.totalPaid) +
               " บาท</td>" +
               "</tr>";
             cardHtml +=
@@ -670,18 +657,9 @@
               formatBaht(row.monthly) +
               " บาท/เดือน</span></div>" +
               "</div>" +
-              '<div class="tm-calc-card-grid">' +
+              '<div class="tm-calc-card-grid" style="grid-template-columns:1fr">' +
               '<div class="tm-calc-kv"><span>เงินดาวน์</span><b>' +
               formatBaht(row.down) +
-              " บาท</b></div>" +
-              '<div class="tm-calc-kv"><span>ยอดจัด</span><b>' +
-              formatBaht(row.financed) +
-              " บาท</b></div>" +
-              '<div class="tm-calc-kv"><span>ดอกเบี้ยรวม</span><b>' +
-              formatBaht(row.totalInterest) +
-              " บาท</b></div>" +
-              '<div class="tm-calc-kv"><span>ยอดชำระรวม</span><b>' +
-              formatBaht(row.totalPaid) +
               " บาท</b></div>" +
               "</div></article>";
           }
