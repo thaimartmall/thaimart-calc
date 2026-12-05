@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คำนวณค่าติดตั้งโซลาร์เซลล์ ไทยมาร์ท</title>
+<style>html,body{margin:0;padding:0;background:#fff}</style>
+</head>
+<body>
+<div class="tm-solar" id="tm-solar">
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap");
+    .tm-solar {
+      --tm-blue: #4D90E7;
+      --tm-navy: #3B6FB2;
+      --tm-navy-2: #4D90E7;
+      --tm-ink: #2F578C;
+      --tm-muted: #35639E;
+      --tm-line: #CDE0F8;
+      --tm-soft: #E3EDFB;
+      --tm-sky: #F1F6FD;
+      --tm-orange: #F1AB0B;
+      --tm-orange-deep: #8C6200;
+      --tm-orange-soft: #FDF5E2;
+      --tm-yellow: #F8D585;
+      --tm-danger: #bd373b;
+      --tm-danger-soft: #fdeeee;
+      --tm-white: #ffffff;
+      --tm-radius: 18px;
+      -webkit-font-smoothing: antialiased;
+      font-family: "Kanit", "Sarabun", "Noto Sans Thai", sans-serif;
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--tm-ink);
+      background: var(--tm-white);
+      border: 1px solid var(--tm-line);
+      border-radius: var(--tm-radius);
+      box-shadow: 0 10px 30px rgba(77, 144, 231, 0.15);
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+      overflow: hidden;
+      text-align: left;
+      box-sizing: border-box;
+    }
+    .tm-solar,
+    .tm-solar *,
+    .tm-solar *::before,
+    .tm-solar *::after { box-sizing: border-box; }
+    .tm-solar h2,
+    .tm-solar p,
+    .tm-solar label,
+    .tm-solar button,
+    .tm-solar input,
+    .tm-solar a,
+    .tm-solar strong,
+    .tm-solar span {
+      margin: 0;
+      padding: 0;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      line-height: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      text-transform: none;
+      letter-spacing: normal;
+      float: none;
+      max-width: none;
+    }
+    .tm-solar .tm-solar-head {
+      background: linear-gradient(135deg, var(--tm-soft) 0%, var(--tm-sky) 100%);
+      color: var(--tm-ink);
+      padding: 22px 22px 20px;
+      position: relative;
+    }
+    .tm-solar .tm-solar-head::after {
+      content: "";
+      display: block;
+      height: 4px;
+      background: linear-gradient(90deg, var(--tm-orange) 0%, var(--tm-yellow) 50%, var(--tm-blue) 100%);
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+    }
+    .tm-solar .tm-solar-badge {
+      display: inline-block;
+      background: var(--tm-orange-soft);
+      color: var(--tm-orange-deep);
+      border: 1px solid var(--tm-orange);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      margin-bottom: 8px;
+    }
+    .tm-solar .tm-solar-title {
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--tm-ink);
+    }
+    .tm-solar .tm-solar-sub {
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--tm-muted);
+      max-width: 46em;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .tm-solar .tm-solar-body { padding: 20px 20px 18px; }
+    .tm-solar .tm-solar-field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--tm-navy);
+      margin-bottom: 6px;
+    }
+    .tm-solar .tm-solar-hint {
+      display: block;
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--tm-muted);
+    }
+    .tm-solar .tm-solar-price-wrap { position: relative; }
+    .tm-solar .tm-solar-price-wrap .tm-solar-baht {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--tm-muted);
+      font-weight: 500;
+      pointer-events: none;
+    }
+    .tm-solar input.tm-solar-bill {
+      display: block;
+      width: 100%;
+      height: 48px;
+      padding: 8px 14px 8px 36px;
+      border: 1.5px solid var(--tm-line) !important;
+      border-radius: 12px !important;
+      background: var(--tm-soft) !important;
+      color: var(--tm-navy) !important;
+      font-size: 20px !important;
+      font-weight: 600 !important;
+      font-family: inherit !important;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      box-shadow: none !important;
+    }
+    .tm-solar input.tm-solar-bill:focus {
+      border-color: var(--tm-orange) !important;
+      background: var(--tm-white) !important;
+      box-shadow: 0 0 0 3px rgba(241, 171, 11, 0.28) !important;
+    }
+    .tm-solar input.tm-solar-bill.is-invalid {
+      border-color: var(--tm-danger) !important;
+      background: #fff8f8 !important;
+    }
+    .tm-solar .tm-solar-slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .tm-solar .tm-solar-slider-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--tm-navy);
+      white-space: nowrap;
+    }
+    .tm-solar input.tm-solar-daytime {
+      display: block;
+      width: 100%;
+      height: 28px;
+      margin: 0;
+      accent-color: var(--tm-orange);
+      cursor: pointer;
+    }
+    .tm-solar .tm-solar-slider-ends {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--tm-muted);
+    }
+    .tm-solar .tm-solar-block { margin-top: 16px; }
+    .tm-solar button.tm-solar-submit {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      height: 48px;
+      margin-top: 18px;
+      border: 0 !important;
+      border-radius: 12px !important;
+      background: var(--tm-navy) !important;
+      color: var(--tm-white) !important;
+      font-family: inherit !important;
+      font-size: 16px !important;
+      font-weight: 600 !important;
+      cursor: pointer;
+    }
+    .tm-solar button.tm-solar-submit:hover {
+      background: var(--tm-ink) !important;
+    }
+    .tm-solar button.tm-solar-submit:focus-visible {
+      box-shadow: 0 0 0 3px rgba(77, 144, 231, 0.35) !important;
+      outline: none;
+    }
+    .tm-solar .tm-solar-msg {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--tm-danger-soft);
+      color: var(--tm-danger);
+      font-size: 14.5px;
+      font-weight: 400;
+    }
+    .tm-solar .tm-solar-msg.is-visible { display: block; }
+    .tm-solar .tm-solar-results { display: none; margin-top: 18px; }
+    .tm-solar .tm-solar-results.is-visible { display: block; }
+    .tm-solar .tm-solar-kicker {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--tm-orange-deep);
+      margin-bottom: 8px;
+    }
+    .tm-solar .tm-solar-summary {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+    }
+    .tm-solar .tm-solar-stat {
+      background: var(--tm-soft);
+      border: 1px solid var(--tm-line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .tm-solar .tm-solar-stat-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--tm-muted);
+    }
+    .tm-solar .tm-solar-stat-value {
+      display: block;
+      margin-top: 2px;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--tm-navy);
+      letter-spacing: -0.02em;
+    }
+    .tm-solar .tm-solar-stat-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--tm-muted);
+    }
+    .tm-solar .tm-solar-stat.is-accent {
+      background: var(--tm-orange-soft);
+      border-color: #F7DD9D;
+      grid-column: 1 / -1;
+    }
+    .tm-solar .tm-solar-stat.is-accent .tm-solar-stat-value {
+      color: var(--tm-orange-deep);
+      font-size: 28px;
+    }
+    .tm-solar .tm-solar-stat.is-wide { grid-column: 1 / -1; }
+    .tm-solar .tm-solar-warn {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--tm-orange-soft);
+      border: 1px solid #F7DD9D;
+      color: var(--tm-orange-deep);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .tm-solar .tm-solar-warn.is-visible { display: block; }
+    .tm-solar .tm-solar-foot {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--tm-soft);
+      border: 1px solid var(--tm-line);
+      font-size: 13px;
+      color: var(--tm-muted);
+    }
+    .tm-solar .tm-solar-foot a {
+      color: var(--tm-navy-2);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(59, 111, 178, 0.40);
+    }
+    .tm-solar .tm-solar-foot a:hover {
+      color: var(--tm-orange-deep);
+      border-bottom-color: var(--tm-orange);
+    }
+    @media (max-width: 700px) {
+      .tm-solar .tm-solar-title { font-size: 22px; }
+      .tm-solar .tm-solar-body { padding: 16px 14px 14px; }
+      .tm-solar .tm-solar-head { padding: 18px 16px 16px; }
+      .tm-solar .tm-solar-summary { grid-template-columns: 1fr; }
+      .tm-solar .tm-solar-stat.is-accent .tm-solar-stat-value { font-size: 26px; }
+    }
+  </style>
+
+  <div class="tm-solar-head">
+    <div class="tm-solar-badge">ประมาณการเบื้องต้น</div>
+    <h2 class="tm-solar-title">คำนวณค่าติดตั้งโซลาร์เซลล์</h2>
+    <p class="tm-solar-sub">กรอกค่าไฟรายเดือน เพื่อดูขนาดระบบที่แนะนำ ราคาติดตั้งคร่าวๆ เงินที่ประหยัดได้ต่อเดือน และระยะเวลาคืนทุน</p>
+  </div>
+
+  <div class="tm-solar-body">
+    <div>
+      <label class="tm-solar-field-label" for="tm-solar-bill">ค่าไฟรายเดือน (บาท)</label>
+      <div class="tm-solar-price-wrap">
+        <span class="tm-solar-baht">฿</span>
+        <input
+          class="tm-solar-bill"
+          id="tm-solar-bill"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="เช่น 3,000"
+          aria-describedby="tm-solar-bill-hint tm-solar-msg"
+        >
+      </div>
+      <span class="tm-solar-hint" id="tm-solar-bill-hint">ใช้ตัวเลขจากใบแจ้งค่าไฟล่าสุด</span>
+    </div>
+
+    <div class="tm-solar-block">
+      <div class="tm-solar-slider-row">
+        <label class="tm-solar-field-label" for="tm-solar-daytime" style="margin-bottom:0">การใช้ไฟช่วงกลางวัน</label>
+        <span class="tm-solar-slider-val" id="tm-solar-daytime-val">60%</span>
+      </div>
+      <input
+        class="tm-solar-daytime"
+        id="tm-solar-daytime"
+        type="range"
+        min="10"
+        max="100"
+        step="10"
+        value="60"
+        aria-valuemin="10"
+        aria-valuemax="100"
+        aria-valuenow="60"
+        aria-label="สัดส่วนการใช้ไฟช่วงกลางวัน"
+      >
+      <div class="tm-solar-slider-ends">
+        <span>ส่วนใหญ่ไม่อยู่บ้าน</span>
+        <span>เปิดแอร์ตลอดวัน</span>
+      </div>
+      <span class="tm-solar-hint">ค่าเริ่มต้น 60% ตามเครื่องคิดของ Thaimart Solar Cell — ใช้จัดขนาดระบบให้พอดีกับไฟที่ใช้ตอนมีแดด</span>
+    </div>
+
+    <button type="button" class="tm-solar-submit" id="tm-solar-submit">คำนวณความคุ้มค่า</button>
+
+    <div class="tm-solar-msg" id="tm-solar-msg" role="alert"></div>
+
+    <div class="tm-solar-results" id="tm-solar-results">
+      <div class="tm-solar-kicker">ผลลัพธ์เป็นการประมาณการ</div>
+      <div class="tm-solar-summary">
+        <div class="tm-solar-stat is-accent">
+          <span class="tm-solar-stat-label">ประหยัดค่าไฟได้ประมาณ</span>
+          <span class="tm-solar-stat-value" id="tm-solar-savings">—</span>
+          <span class="tm-solar-stat-sub" id="tm-solar-yearly">—</span>
+        </div>
+        <div class="tm-solar-stat">
+          <span class="tm-solar-stat-label">ขนาดระบบที่แนะนำ</span>
+          <span class="tm-solar-stat-value" id="tm-solar-size">—</span>
+          <span class="tm-solar-stat-sub" id="tm-solar-phase">—</span>
+        </div>
+        <div class="tm-solar-stat">
+          <span class="tm-solar-stat-label">ราคาติดตั้งคร่าวๆ</span>
+          <span class="tm-solar-stat-value" id="tm-solar-cost">—</span>
+          <span class="tm-solar-stat-sub">พร้อมติดตั้ง โดยประมาณ</span>
+        </div>
+        <div class="tm-solar-stat is-wide">
+          <span class="tm-solar-stat-label">ระยะเวลาคืนทุน</span>
+          <span class="tm-solar-stat-value" id="tm-solar-payback">—</span>
+          <span class="tm-solar-stat-sub">ประมาณการจากราคาและเงินที่ประหยัดได้</span>
+        </div>
+      </div>
+      <div class="tm-solar-warn" id="tm-solar-warn"></div>
+    </div>
+
+    <div class="tm-solar-foot">
+      หมายเหตุ: เป็นเรทค่าติดตั้งโดยประมาณการเท่านั้น ต้องสำรวจหน้างานเพื่อความแม่นยำ<br>
+      นัดสำรวจหน้างานฟรีทาง LINE <a href="https://line.me/R/ti/p/@thaimart" target="_blank" rel="noopener noreferrer">@THAIMART</a> เวลา 9.00–18.00 น.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      /* ===== ค่าคงที่ ของ Thaimart Solar Cell แก้ตรงนี้ได้เลย ===== */
+      var ELECTRICITY_RATE = 4.72;     // บาท/หน่วย (รวมค่า Ft โดยประมาณ ตาม Thaimart Solar Cell)
+      var AVG_SUN_HOURS = 4.2;         // ชั่วโมงแดดเฉลี่ยต่อวัน ตาม Thaimart Solar Cell
+      var SYSTEM_EFFICIENCY = 0.8;     // ประสิทธิภาพระบบ 80% ตาม Thaimart Solar Cell
+      var COST_PER_KW = 33000;         // บาท/กิโลวัตต์ ราคาไทยมาร์ท (ปรับ 5 ธ.ค. 2026)
+      var DEFAULT_DAYTIME_PCT = 60;    // ค่าเริ่มต้นของสไลเดอร์การใช้ไฟกลางวัน ตาม Thaimart Solar Cell
+      var DAYS_PER_MONTH = 30;
+      var CAP_SAVINGS_AT_BILL = true;  // ไทยมาร์ท: ไม่ให้ประหยัดเกินค่าไฟที่กรอก
+      var MAX_PACKAGE_KW = 20;
+
+      /* ชุดมาตรฐาน 3/5/10/15/20 กิโลวัตต์
+         ถ้าใส่ price เป็นตัวเลข จะใช้ราคานั้นแทน COST_PER_KW × ขนาด
+         ตอนนี้เป็น null จึงใช้ COST_PER_KW (ไทยมาร์ท 33,000 บาท/กิโลวัตต์; เดิม 35,000)
+         ราคากลางของไทยมาร์ทใส่ทับได้ที่นี่เมื่อมีใบเสนอราคาจริง */
+      var PACKAGES = [
+        { kw: 3,  phase: "1 เฟส", price: null },
+        { kw: 5,  phase: "1 เฟส", price: null },
+        { kw: 10, phase: "3 เฟส", price: null },
+        { kw: 15, phase: "3 เฟส", price: null },
+        { kw: 20, phase: "3 เฟส", price: null }
+      ];
+
+      function kwhPerKwPerMonth() {
+        return AVG_SUN_HOURS * SYSTEM_EFFICIENCY * DAYS_PER_MONTH;
+      }
+
+      function rawSystemSize(bill, daytimePct) {
+        return (bill / ELECTRICITY_RATE / DAYS_PER_MONTH) * (daytimePct / 100) / AVG_SUN_HOURS / SYSTEM_EFFICIENCY;
+      }
+
+      /* กติกาปัดขนาดชุด ตาม Thaimart Solar Cell:
+         raw ≤ 4 → 3 kW, ≤ 7.5 → 5 kW, ≤ 12.5 → 10 kW
+         นอกนั้นปัดเป็นพหุคูณของ 5 และไม่ต่ำกว่า 15 kW */
+      function roundSystemSize(raw) {
+        var size;
+        if (raw <= 4) size = 3;
+        else if (raw <= 7.5) size = 5;
+        else if (raw <= 12.5) size = 10;
+        else {
+          size = 5 * Math.round(raw / 5);
+          if (size < 15) size = 15;
+        }
+        var exceedsMax = size > MAX_PACKAGE_KW;
+        if (exceedsMax) size = MAX_PACKAGE_KW;
+        return { size: size, exceedsMax: exceedsMax };
+      }
+
+      function findPackage(size) {
+        var i, pkg;
+        for (i = 0; i < PACKAGES.length; i++) {
+          if (PACKAGES[i].kw === size) return PACKAGES[i];
+        }
+        pkg = PACKAGES[PACKAGES.length - 1];
+        return pkg || { kw: size, phase: size <= 5 ? "1 เฟส" : "3 เฟส", price: null };
+      }
+
+      function calculate(bill, daytimePct) {
+        var raw = rawSystemSize(bill, daytimePct);
+        var rounded = roundSystemSize(raw);
+        var size = rounded.size;
+        var pkg = findPackage(size);
+        var productionKwh = size * kwhPerKwPerMonth();
+        var uncappedSavings = Math.round(productionKwh * ELECTRICITY_RATE);
+        var savingsCapped = CAP_SAVINGS_AT_BILL && uncappedSavings > bill;
+        var monthlySavings = savingsCapped ? Math.round(bill) : uncappedSavings;
+        var cost = pkg.price != null ? Math.round(pkg.price) : Math.round(size * COST_PER_KW);
+        var yearlySavings = monthlySavings * 12;
+        var paybackYears = monthlySavings > 0 ? cost / yearlySavings : null;
+        return {
+          bill: bill,
+          daytimePct: daytimePct,
+          rawSize: raw,
+          systemSize: size,
+          phase: pkg.phase,
+          exceedsMax: rounded.exceedsMax,
+          productionKwh: productionKwh,
+          monthlySavings: monthlySavings,
+          uncappedSavings: uncappedSavings,
+          savingsCapped: savingsCapped,
+          yearlySavings: yearlySavings,
+          systemCost: cost,
+          paybackYears: paybackYears
+        };
+      }
+
+      function formatBaht(n) {
+        return Number(n).toLocaleString("en-US");
+      }
+
+      function formatPayback(years) {
+        if (years == null || !isFinite(years)) return "—";
+        var y = Math.floor(years);
+        var months = Math.round((years - y) * 12);
+        if (months === 12) { y += 1; months = 0; }
+        if (y === 0 && months === 0) return "น้อยกว่า 1 เดือน";
+        if (y === 0) return months + " เดือน";
+        if (months === 0) return y + " ปี";
+        return y + " ปี " + months + " เดือน";
+      }
+
+      function parseBill(text) {
+        var digits = String(text || "").replace(/[^\d]/g, "");
+        if (!digits) return null;
+        return parseInt(digits, 10);
+      }
+
+      function formatBillInput(n) {
+        if (n == null || !isFinite(n)) return "";
+        return formatBaht(n);
+      }
+
+      var root = document.getElementById("tm-solar");
+      var billInput = document.getElementById("tm-solar-bill");
+      var daytimeInput = document.getElementById("tm-solar-daytime");
+      var daytimeVal = document.getElementById("tm-solar-daytime-val");
+      var submitBtn = document.getElementById("tm-solar-submit");
+      var msgEl = document.getElementById("tm-solar-msg");
+      var resultsEl = document.getElementById("tm-solar-results");
+      var warnEl = document.getElementById("tm-solar-warn");
+
+      function setMsg(text) {
+        if (!text) {
+          msgEl.textContent = "";
+          msgEl.classList.remove("is-visible");
+          billInput.classList.remove("is-invalid");
+          return;
+        }
+        msgEl.textContent = text;
+        msgEl.classList.add("is-visible");
+        billInput.classList.add("is-invalid");
+      }
+
+      function render(result) {
+        document.getElementById("tm-solar-savings").textContent = "฿" + formatBaht(result.monthlySavings) + " / เดือน";
+        document.getElementById("tm-solar-yearly").textContent = "คิดเป็นปีละประมาณ ฿" + formatBaht(result.yearlySavings);
+        document.getElementById("tm-solar-size").textContent = result.systemSize + " kW";
+        document.getElementById("tm-solar-phase").textContent = result.phase + " (โดยประมาณ)";
+        document.getElementById("tm-solar-cost").textContent = "฿" + formatBaht(result.systemCost);
+        document.getElementById("tm-solar-payback").textContent = "ประมาณ " + formatPayback(result.paybackYears);
+
+        var warnings = [];
+        if (result.savingsCapped) {
+          warnings.push("เงินที่ประหยัดได้ถูกจำกัดไว้ไม่เกินค่าไฟที่กรอก เพราะชุดเล็กสุดคือ 3 kW ซึ่งอาจผลิตไฟได้มากกว่าที่ใช้ในบางบ้าน");
+        }
+        if (result.exceedsMax) {
+          warnings.push("ค่าไฟระดับนี้มักเหมาะกับระบบใหญ่กว่า 20 kW กรุณาติดต่อไทยมาร์ทเพื่อออกแบบเฉพาะและสำรวจหน้างาน");
+        }
+        if (warnings.length) {
+          warnEl.textContent = warnings.join(" ");
+          warnEl.classList.add("is-visible");
+        } else {
+          warnEl.textContent = "";
+          warnEl.classList.remove("is-visible");
+        }
+        resultsEl.classList.add("is-visible");
+      }
+
+      function refresh() {
+        var bill = parseBill(billInput.value);
+        var daytimePct = Number(daytimeInput.value) || DEFAULT_DAYTIME_PCT;
+        daytimeVal.textContent = daytimePct + "%";
+        daytimeInput.setAttribute("aria-valuenow", String(daytimePct));
+
+        if (billInput.value === "" || bill == null) {
+          setMsg("");
+          resultsEl.classList.remove("is-visible");
+          return null;
+        }
+        if (!isFinite(bill) || bill <= 0) {
+          setMsg("กรุณากรอกค่าไฟรายเดือนเป็นตัวเลขมากกว่า 0");
+          resultsEl.classList.remove("is-visible");
+          return null;
+        }
+        setMsg("");
+        var result = calculate(bill, daytimePct);
+        render(result);
+        return result;
+      }
+
+      billInput.addEventListener("input", function () {
+        var bill = parseBill(billInput.value);
+        var keep = billInput.selectionStart;
+        var before = billInput.value;
+        if (bill != null) {
+          billInput.value = formatBillInput(bill);
+          var diff = billInput.value.length - before.length;
+          try { billInput.setSelectionRange(keep + diff, keep + diff); } catch (e) {}
+        }
+        refresh();
+      });
+      daytimeInput.addEventListener("input", refresh);
+      submitBtn.addEventListener("click", function () {
+        var result = refresh();
+        if (!result && !parseBill(billInput.value)) {
+          setMsg("กรุณากรอกค่าไฟรายเดือนก่อนคำนวณ");
+        }
+        resultsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      root.TMSolar = {
+        calculate: calculate,
+        refresh: refresh,
+        setBill: function (n) {
+          billInput.value = formatBillInput(n);
+          return refresh();
+        },
+        setDaytime: function (pct) {
+          daytimeInput.value = String(pct);
+          return refresh();
+        },
+        CONSTANTS: {
+          ELECTRICITY_RATE: ELECTRICITY_RATE,
+          AVG_SUN_HOURS: AVG_SUN_HOURS,
+          SYSTEM_EFFICIENCY: SYSTEM_EFFICIENCY,
+          COST_PER_KW: COST_PER_KW,
+          DEFAULT_DAYTIME_PCT: DEFAULT_DAYTIME_PCT,
+          DAYS_PER_MONTH: DAYS_PER_MONTH,
+          CAP_SAVINGS_AT_BILL: CAP_SAVINGS_AT_BILL,
+          MAX_PACKAGE_KW: MAX_PACKAGE_KW,
+          PACKAGES: PACKAGES
+        },
+        formatBaht: formatBaht,
+        formatPayback: formatPayback,
+        rawSystemSize: rawSystemSize,
+        roundSystemSize: roundSystemSize
+      };
+      window.TMSolar = root.TMSolar;
+    })();
+  </script>
+</div>
+</body>
+</html>
